@@ -49,3 +49,28 @@ jobs:
         run: |
           brew uninstall CHVEEUN/tap/tunepaper
           test ! -e "$(brew --prefix)/bin/tunepaper"
+
+  upgrade:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Install the previous version
+        run: |
+          brew tap CHVEEUN/tap "$GITHUB_WORKSPACE"
+          tap="$(brew --repository CHVEEUN/tap)"
+          new="$(git log -1 --format=%H -G'^  url ' -- Formula/tunepaper.rb)"
+          git -C "$tap" checkout -q "$new^"
+          brew install CHVEEUN/tap/tunepaper
+          brew list --versions tunepaper | tee "$RUNNER_TEMP/before"
+      - name: Upgrade
+        run: |
+          git -C "$(brew --repository CHVEEUN/tap)" checkout -q "$GITHUB_SHA"
+          brew upgrade CHVEEUN/tap/tunepaper
+          brew list --versions tunepaper | tee "$RUNNER_TEMP/after"
+          ! cmp -s "$RUNNER_TEMP/before" "$RUNNER_TEMP/after"
+          codesign --verify --deep --strict "$(brew --prefix tunepaper)/Tunepaper.app"
+          brew test CHVEEUN/tap/tunepaper
