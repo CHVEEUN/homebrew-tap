@@ -7,6 +7,9 @@ class Tunepaper < Formula
 
   depends_on macos: :sonoma
 
+  # Rewriting library IDs would break the signature of the app bundle.
+  preserve_rpath
+
   def install
     system "bash", "build.sh", "--output", prefix
     (bin/"tunepaper").write <<~SH
