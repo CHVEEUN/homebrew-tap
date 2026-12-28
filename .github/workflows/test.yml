@@ -1,0 +1,51 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+  HOMEBREW_NO_INSTALL_UPGRADE: "1"
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Show versions
+        run: |
+          sw_vers
+          brew config
+      - name: Add the tap
+        run: brew tap CHVEEUN/tap "$GITHUB_WORKSPACE"
+      - name: Check style
+        run: brew style CHVEEUN/tap/tunepaper
+      - name: Audit
+        run: brew audit --formula CHVEEUN/tap/tunepaper
+      - name: Install
+        run: brew install CHVEEUN/tap/tunepaper
+      - name: Check the installed app
+        run: |
+          app="$(brew --prefix tunepaper)/Tunepaper.app"
+          test -x "$app/Contents/MacOS/Tunepaper"
+          test -x "$(brew --prefix)/bin/tunepaper"
+          codesign --verify --deep --strict "$app"
+          brew info CHVEEUN/tap/tunepaper | grep -A 5 Caveats
+      - name: Test
+        run: brew test CHVEEUN/tap/tunepaper
+      - name: Uninstall
+        run: |
+          brew uninstall CHVEEUN/tap/tunepaper
+          test ! -e "$(brew --prefix)/bin/tunepaper"
