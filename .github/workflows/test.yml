@@ -30,10 +30,6 @@ jobs:
           brew config
       - name: Add the tap
         run: brew tap CHVEEUN/tap "$GITHUB_WORKSPACE"
-      - name: Check style
-        run: brew style CHVEEUN/tap/tunepaper
-      - name: Audit
-        run: brew audit --formula CHVEEUN/tap/tunepaper
       - name: Install
         run: brew install CHVEEUN/tap/tunepaper
       - name: Check the installed app
@@ -45,6 +41,10 @@ jobs:
           brew info CHVEEUN/tap/tunepaper | grep -A 5 Caveats
       - name: Test
         run: brew test CHVEEUN/tap/tunepaper
+      - name: Check style
+        run: brew style CHVEEUN/tap/tunepaper
+      - name: Audit
+        run: brew audit --formula CHVEEUN/tap/tunepaper
       - name: Uninstall
         run: |
           brew uninstall CHVEEUN/tap/tunepaper
