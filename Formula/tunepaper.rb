@@ -1,8 +1,8 @@
 class Tunepaper < Formula
   desc "Desktop with music, events, to-dos and pull requests"
   homepage "https://github.com/CHVEEUN/tunepaper"
-  url "https://github.com/CHVEEUN/tunepaper/archive/refs/tags/v1.2.1.tar.gz"
-  sha256 "42780309da12d415fae0becb7e17b83e56aaa7517eca016953d9d527cff2ba22"
+  url "https://github.com/CHVEEUN/tunepaper/archive/refs/tags/v1.2.2.tar.gz"
+  sha256 "b8c143812ab56e6e408c04c6117e2d2db96a0d439fdf9d8888a9ef50bb0221de"
   license all_of: ["MIT", "BSD-3-Clause", "OFL-1.1"]
 
   depends_on macos: :sonoma
